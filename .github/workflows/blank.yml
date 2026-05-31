@@ -1,0 +1,23 @@
+name: Download and Package Docker Image
+
+on:
+  workflow_dispatch: # 允许你手动点击按钮触发运行
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Pull and Save Docker Image
+      run: |
+        # 拉取 Discourse 官方镜像
+        docker pull discourse/base:release
+        # 打包成 tar 文件
+        docker save -o discourse_base.tar discourse/base:release
+        # 压缩一下，减小体积方便下载
+        gzip discourse_base.tar
+        
+    - name: Upload Image Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: discourse-image
+        path: discourse_base.tar.gz
